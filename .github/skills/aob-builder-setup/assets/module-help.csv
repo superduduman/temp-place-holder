@@ -1,0 +1,6 @@
+module,skill,display-name,menu-code,description,action,args,phase,after,before,required,output-location,outputs
+AOB Builder,aob-builder-setup,Setup Builder Module,SB,"Install or update AOB Builder module config and help entries. Collects user preferences, writes config.yaml, and migrates legacy configs.",configure,,anytime,,,false,{project-root}/_aob,config.yaml and config.user.yaml
+AOB Builder,aob-agent-builder,Build an Agent,BA,"Create, edit, convert, or fix an agent skill.",build-process,"[-H] [description | path]",anytime,,aob-agent-builder:quality-optimizer,false,output_folder,agent skill
+AOB Builder,aob-agent-builder,Optimize an Agent,OA,Validate and optimize an existing agent skill. Produces a quality report.,quality-optimizer,[-H] [path],anytime,aob-agent-builder:build-process,,false,aob_builder_reports,quality report
+AOB Builder,aob-workflow-builder,Build a Workflow,BW,"Create, edit, convert, or fix a workflow or utility skill.",build-process,"[-H] [description | path]",anytime,,aob-workflow-builder:quality-optimizer,false,output_folder,workflow skill
+AOB Builder,aob-workflow-builder,Optimize a Workflow,OW,Validate and optimize an existing workflow or utility skill. Produces a quality report.,quality-optimizer,[-H] [path],anytime,aob-workflow-builder:build-process,,false,aob_builder_reports,quality report

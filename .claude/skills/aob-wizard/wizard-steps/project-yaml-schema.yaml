@@ -1,0 +1,341 @@
+# AOB Project Schema — project.yaml
+#
+# This file is the single source of truth for a wizard session.
+# It gets populated incrementally as each phase completes.
+# The wizard facilitator reads and writes this file at every step.
+#
+# Supports **single-agent** and **multi-agent** system sessions.
+# When systemType is "multi_agent", the `team` section replaces the
+# single-agent `design` section and the generator produces a
+# self-contained system directory with sub-agent packages.
+#
+# Save location: aob-projects/{project-name}/project.yaml
+# ─────────────────────────────────────────────────────────────
+
+# ── Project Metadata ────────────────────────────────────────
+project:
+  name: "{project-name}"              # kebab-case folder name
+  description: "{one-line goal}"      # from Phase 0
+  createdAt: "{ISO 8601 date}"
+  updatedAt: "{ISO 8601 date}"
+  systemType: "single_agent"          # single_agent | multi_agent  (set after Discovery)
+
+# ── Wizard State ────────────────────────────────────────────
+wizard:
+  currentPhase: "discovery"           # current phase name
+  currentStep: 1                      # step number within phase
+  completedPhases: []                 # e.g. ["discovery", "ideation"]
+  startedAt: "{ISO 8601 date}"
+  lastActivity: "{ISO 8601 date}"
+
+# ── Phase 1: Discovery ─────────────────────────────────────
+discovery:
+  userDescription: ""                 # raw user input from step-01
+  agentGoal: ""                       # extracted purpose
+  signals:                            # signals captured from initial description
+    agentTypeHints: []                # e.g. ["reasoning", "data_processing"]
+    patternHints: []                  # e.g. ["routing", "tool_calling"]
+    complianceHints: []               # e.g. ["hipaa", "pii"]
+    toolHints: []                     # e.g. ["bigquery", "web_search"]
+  dataSources:
+    - type: ""                        # bigquery | csv | json | api | database | messages
+      name: ""                        # table/file/endpoint name
+      description: ""                 # what it contains
+      sensitivity: ""                 # public | internal | confidential | regulated
+      piiPresent: false               # true if PII detected/stated
+  constraints:
+    llmBackendPreference: ""          # gemini_rest | vertex_ai | none
+    complianceRequirements: []        # e.g. ["hipaa", "soc2", "gdpr"]
+    budgetConstraint: null            # $/month or null
+    timelineUrgency: ""               # prototype | production | critical
+    deploymentTarget: ""              # local | docker | kubernetes | cloud_run
+  knowledgeDiscovery:
+    performed: false
+    learningReportPath: ""            # path to learning report if done
+    ontologyPath: ""                  # path to ontology file if done
+  exploration:                        # from step-02b-exploration.md (Strategic Exploration)
+    performed: false
+    technique: ""                     # production_day | workflow_decomp | pre_mortem | stakeholder_map | all
+    agentRoles: []                    # discovered agent roles/responsibilities
+    operationalNeeds: []              # surfaced ops requirements (alerting, monitoring, etc.)
+    resilienceRequirements: []        # failure modes and mitigation strategies
+    stakeholderRequirements: []       # needs from ops, security, compliance, management
+    keyInsights: []                   # freeform insights from exploration
+    explorationCompletedAt: ""        # ISO date when exploration was completed
+  discoveryConfirmedAt: ""            # ISO date when user confirmed
+
+# ── Phase 2: Ideation ──────────────────────────────────────
+ideation:
+  agentType: ""                       # one of: reasoning | data_processing | research | analysis | knowledge | custom
+  agentTypeConfirmed: false
+  workflowPattern: ""                 # one of: prompt_chaining | routing | parallelization | reflection | tool_calling | planning | multi_agent | react
+  patternId: ""                       # PATTERN-001 through PATTERN-008
+  patternComplexity: ""               # low | medium | high
+  alternativePattern: ""              # alternative considered (or "none")
+  enhancementLayers: []               # system/advanced patterns to layer in, e.g. ["PATTERN-014", "PATTERN-033"]
+  recommendedPatterns:                # top 3-5 patterns suggested
+    - patternId: ""
+      score: 0.0
+      reasoning: ""
+  creativeTechnique: ""               # scamper | six_hats | five_whys | premortem | swott | skipped
+  keyInsights: []                     # insights from creative exploration
+  patternReasoning: ""                # why this pattern was recommended
+  ideationConfirmedAt: ""
+
+# ── Phase 3: Architecture ──────────────────────────────────
+architecture:
+  llmBackend: ""                      # gemini_rest | vertex_ai
+  modelName: ""                       # e.g. gemini-2.0-flash
+  gcpProjectId: ""                    # if vertex_ai
+  gcpLocation: ""                     # if vertex_ai, e.g. us-central1
+  temperature: 0.7
+  maxTokens: 8192
+
+  # Framework choices (from step-01b-frameworks)
+  frameworkChoice: "langchain"        # langchain | google_adk | raw_rest | mix
+  workflowEngine: "langgraph"         # langgraph | langchain_lcel | adk_workflow | custom
+  outputParsing: "pydantic_parser"    # pydantic_parser | structured_output | json_manual | none
+  resilienceStrategy: "both"          # tenacity | builtin_retry | both | none
+  memoryStrategy: "conversation_buffer"  # conversation_buffer | conversation_summary | semantic_memory | persistent_kv | none
+  enableCircuitBreaker: true
+  circuitBreakerConfig:
+    failureThreshold: 5               # consecutive failures before opening
+    recoveryTimeout: 30               # seconds in open state before probing
+    halfOpenMaxCalls: 1               # probe requests in half-open state
+
+  # ADK-specific config (populated when frameworkChoice == google_adk)
+  adkConfig:
+    workflowAgentType: ""             # sequential | parallel | loop | custom | none
+    enableA2A: false                  # Agent-to-Agent protocol
+    a2aAgentCardPath: ""              # path to agent_card.json if A2A enabled
+    enableMCP: false                  # Model Context Protocol tool servers
+    mcpServers: []                    # [{name, transport, uri}] — MCP tool servers
+    groundingSource: ""               # google_search | vertex_ai_search | none
+    adkDevUiEnabled: false            # adk web dev UI (future — Wave 5)
+    entryPoint: ""                    # module path for `python -m` execution
+
+  promptArchitecture:
+    userTemplate: ""                  # user prompt template with {placeholders}
+    fewShotExamples: []               # list of {input, output} example pairs
+    includeFormatInstructions: true   # inject PydanticOutputParser format instructions
+
+  tools:
+    builtin: []                       # e.g. ["web_search", "calculator", "file_reader"]
+    custom: []                        # e.g. ["bigquery_query", "slack_notify"]
+  dataFlow:
+    input: ""                         # description of what goes in
+    processing: []                    # ordered steps, e.g. ["classify", "route", "respond"]
+    output: ""                        # description of what comes out
+  complianceLevel: ""                 # basic | standard | enterprise
+  features:
+    safetyMonitor: true
+    piiRedaction: false
+    costTracking: false
+    costBudget: null                  # $/month or null
+    retry: true
+    retryMaxAttempts: 3
+    humanReview: false
+    memory: false
+    promptGovernance: false
+    outputClassification: false
+    # Operational tooling (Phase 3 §9)
+    operationalTooling:
+      alerting:
+        enabled: true                 # log-based alerting engine
+        channels: ["log"]             # log | email
+      structuredLogging:
+        enabled: true                 # JSON logs with correlation IDs
+      tracing:
+        enabled: true                 # JSONL execution tracing
+        backend: "jsonl"              # jsonl | bigquery
+      healthCheck:
+        enabled: true                 # CLI health check
+      runbook:
+        enabled: true                 # auto-generated RUNBOOK.md
+  # Support agents recommended by wizard (Phase 3 step-04b)
+  supportAgents:
+    validator:
+      enabled: false                  # true if user accepted validator
+      checks: []                      # schema | nulls | ranges | referential | custom
+      position: "before_core"         # always before core agents
+      behaviour: "inform"             # always "inform" — never blocks
+    evaluator:
+      enabled: false                  # true if user accepted evaluator
+      criteria: []                    # completeness | accuracy | format | tone | conciseness | custom
+      logScores: false                # true = write scores to JSONL for trends
+      position: "after_core"          # after core agents
+      behaviour: "inform"
+    guardian:
+      enabled: false                  # true if user accepted guardian
+      checks: []                      # pii | phi | content_safety | url_validation | format | custom
+      position: "last"                # always last before output
+      behaviour: "inform"
+  supportAgentsConfirmedAt: ""        # ISO date
+  # Human-in-the-loop review points (Phase 3 step-05 §1b)
+  humanReview:
+    enabled: false                    # true if any review points configured
+    reviewPoints: []                  # [{transition, type, destination, riskLevel, webhookUrl}]
+    #   transition: "agent_output → evaluator"
+    #   type: quality_check | approval_gate | input_needed
+    #   destination: terminal | file | webhook
+    #   riskLevel: low | medium | high
+    #   webhookUrl: ""                # only if destination == webhook
+    defaultDestination: "file"        # fallback for review points
+    humanReviewConfirmedAt: ""        # ISO date
+  architectureConfirmedAt: ""
+
+# ── Phase 4: Design (single-agent) ─────────────────────────
+# Used when systemType == "single_agent".
+# For multi-agent see the `team` section below.
+design:
+  agentName: ""                       # snake_case, e.g. ticket_router
+  className: ""                       # PascalCase, e.g. TicketRouter
+  description: ""                     # 1-2 sentence description
+  systemPrompt: ""                    # the full system prompt text
+  toolDefinitions:                    # ToolDefinition objects
+    - name: ""
+      description: ""
+      parameters: {}                  # JSON Schema
+  # Knowledge agent fields (when agentType == "knowledge")
+  knowledgeSources:                   # data sources for ontology discovery
+    - type: ""                        # bigquery | directory | files | manifest
+      projectId: ""                   # GCP project ID (bigquery)
+      dataset: ""                     # BigQuery dataset (bigquery)
+      tables: []                      # table names (bigquery)
+      path: ""                        # directory or manifest CSV path
+      paths: []                       # file paths (files)
+      mode: "auto"                    # auto | csv_only | validate (manifest)
+  ontologyStorageBackend: "yaml"      # yaml | bigquery | hybrid
+  ontologyAutoRefresh: false          # re-discover on schedule?
+  questionnaireMode: "auto"           # auto | interactive | skip
+  # Prompt management (Phase 4 step-01-config §3b)
+  promptManagement:
+    storage: "inline"                 # external | inline
+    includeFewShotFiles: false        # true = few-shot examples in separate file
+    promptDir: "prompts"              # directory name within agent folder
+  designConfirmedAt: ""
+
+# ── Phase 4: Design (multi-agent) ──────────────────────────
+# Used when systemType == "multi_agent".
+# Populated during Ideation (step-02-decompose) and refined in Design.
+team:
+  teamName: ""                        # kebab-case system name → aob-projects/{teamName}/
+  description: ""                     # one-line system description
+  topology: ""                        # supervisor | pipeline | swarm | hierarchical | event_driven | custom
+  topologyReasoning: ""               # why this topology was chosen
+  supervisorRole: ""                  # role name of the supervisor (supervisor/hierarchical only)
+  failureStrategy: "graceful_degradation"  # fail_fast | graceful_degradation | retry_with_fallback
+  sharedState:
+    schema: {}                        # JSON-Schema for the team-wide shared state
+    description: ""                   # what the shared state contains
+  agents:                             # one entry per agent role
+    - roleName: ""                    # snake_case identifier
+      description: ""                 # what this agent does
+      agentType: ""                   # reasoning | data_processing | research | analysis | knowledge | custom
+      workflowPattern: ""            # prompt_chaining | routing | … | react
+      modelName: ""                   # per-agent LLM override (empty = team default)
+      systemPrompt: ""                # full system prompt for this role
+      tools: []                       # tool names
+      delegatesTo: []                 # role names this agent can delegate to
+      isSupervisor: false
+      isEntryPoint: false
+      inputSchema: {}                 # JSON-Schema of expected input
+      outputSchema: {}                # JSON-Schema of expected output
+      # Knowledge-specific fields (when agentType == "knowledge")
+      knowledgeSources: []            # same structure as design.knowledgeSources
+      ontologyStorageBackend: "yaml"
+      ontologyAutoRefresh: false
+      questionnaireMode: "auto"
+  channels:                           # inter-agent communication channels
+    - name: ""                        # human-readable channel name
+      channelType: ""                 # shared_state | message_queue | function_call | event
+      participants: []                # role names of agents on this channel
+      schema: {}                      # JSON-Schema of data on this channel
+      description: ""
+  teamDesignConfirmedAt: ""
+
+# ── Phase 5: Generation ────────────────────────────────────
+generation:
+  generatedAt: ""
+  outputDir: ""                       # aob-projects/{name}/  — always self-contained
+  generatedFiles:                     # list of created files
+    - ""
+  generationMethod: ""                # chat | cli
+  # Multi-agent only:
+  systemGenerated: false              # true when generate_system() was used
+  agentCount: 0                       # number of sub-agents generated
+  topologyImplemented: ""             # topology actually generated
+
+# ── Phase 6: Review ────────────────────────────────────────
+review:
+  devilsAdvocate:
+    completed: false
+    findings: 0
+    criticalFindings: 0
+    reportPath: ""                    # review/devils-advocate.md
+  expertPanel:
+    completed: false
+    security: ""                      # PASS | CONCERNS | FAIL
+    performance: ""
+    ux: ""
+    compliance: ""
+    reportPath: ""                    # review/expert-panel.md
+  iteration:
+    issuesFound: 0
+    issuesFixed: 0
+    issuesDeferred: 0
+    regenerated: false
+  reviewCompletedAt: ""
+
+# ── Phase 7: Documentation ─────────────────────────────────
+documentation:
+  generated: false
+  files: []                           # e.g. ["README.md", "docs/API.md", "docs/COMPLIANCE.md"]
+  documentationCompletedAt: ""
+
+# ── Phase 8: Testing ───────────────────────────────────────
+testing:
+  unitTests:
+    ran: false
+    passed: 0
+    failed: 0
+  csvHarness:
+    created: false
+    testCases: 0
+    passed: 0
+    failed: 0
+    csvPath: ""                       # tests/test_cases.csv
+  securityTests:
+    ran: false
+    injectionTestsPassed: 0
+    piiTestsPassed: 0
+  testingCompletedAt: ""
+
+# ── Phase 9: Deployment ────────────────────────────────────
+deployment:
+  # Stage A: Dev testing (developer runs tests via Vertex AI API)
+  vertexAiDev:
+    projectId: ""                     # GCP project for dev testing
+    location: ""                      # e.g. us-central1
+    runtime: "vertex_ai_api"          # vertex_ai_api | local_python (optional)
+    envFile: ".env"                   # defaults GOOGLE_GENAI_USE_VERTEXAI=TRUE
+    testCommand: ""                   # e.g. "pytest tests/ -v" or "python -m {agent}"
+    tested: false                     # true after dev confirms tests pass
+    testedAt: ""                      # ISO date
+
+  # Stage B: Production handoff (DevOps takes over)
+  prodHandoff:
+    targets: []                       # cloud_run | agent_engine | gke | docker | kubernetes | ci | zip
+    primaryTarget: ""                 # which target DevOps will use first
+    handoffDocGenerated: false        # true when HANDOFF.md is created
+    handoffDocPath: ""                # e.g. deploy/HANDOFF.md
+    configFiles: []                   # generated deploy configs per target
+    #   e.g. ["deploy/Dockerfile", "deploy/cloud-run.yaml", "deploy/k8s-manifest.yaml"]
+
+  # Generated artifacts
+  generatedFiles: []                  # all deployment-related files created
+  deploymentCompletedAt: ""
+
+# ── Completion ──────────────────────────────────────────────
+projectComplete: false
+projectCompletedAt: ""

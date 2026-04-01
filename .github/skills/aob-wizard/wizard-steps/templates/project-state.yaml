@@ -1,0 +1,153 @@
+# ============================================================
+# AOB PROJECT STATE — AI reads this before every response
+# ============================================================
+#
+# INSTRUCTIONS FOR AI FACILITATOR:
+# 1. Read this ENTIRE file before responding to any wizard request
+# 2. The current_position block tells you which step file to read
+# 3. Do NOT skip ahead — complete the current step first
+# 4. Update this file after completing each step
+# 5. If any phase_gate is "not-checked", verify before proceeding
+# 6. If you cannot find this file, read wizard-steps/WIZARD-START.md
+#
+# INSTRUCTIONS FOR USERS:
+# This file tracks your wizard progress. You can check it anytime.
+# Run "AOB: Validate" (Ctrl+Shift+P > Run Task) to verify progress.
+# ============================================================
+
+project:
+  name: ""                           # Set during Phase 0
+  description: ""                    # One-line goal from Phase 0
+  created: ""                        # ISO 8601 date
+  mode: ""                           # N | D | S | L
+  model_used: ""                     # e.g. "Claude Opus 4", "GPT-4o"
+
+# ── Where the AI should be right now ────────────────────────
+current_position:
+  phase: 0
+  phase_name: "project-setup"
+  step: 1
+  step_file: "wizard-steps/00-project-setup.md"
+  status: "not-started"              # not-started | in-progress | complete
+
+# ── Breadcrumb trail — what has been completed ──────────────
+# The AI adds an entry here after completing each step.
+# This is the AI's persistent memory across the conversation.
+# When context drifts, re-reading these breadcrumbs reorients.
+breadcrumbs: []
+  # Example entry:
+  # - phase: 0
+  #   phase_name: "project-setup"
+  #   step_file: "wizard-steps/00-project-setup.md"
+  #   completed_at: "2026-03-10T14:30:00Z"
+  #   outputs_produced:
+  #     - "project folder created"
+  #     - "project.yaml initialized"
+  #   key_decisions:
+  #     - "project name: my-agent"
+
+# ── Phase gates — what must exist before each phase ─────────
+# The AI checks the NEXT phase's gate before starting it.
+# The validator scripts also check these independently.
+phase_gates:
+  phase_0:
+    required:
+      - "project-state.yaml exists"
+    status: "pass"                   # This gate is met if you're reading this
+
+  phase_1:
+    required:
+      - "project.name is set"
+      - "project.mode is set"
+      - "project.yaml created in aob-projects/{name}/"
+    status: "not-checked"
+
+  phase_2:
+    required:
+      - "phase 1 breadcrumb exists"
+      - "discovery confirmed (agentGoal, signals captured)"
+      - "data sources identified"
+      - "constraints documented"
+    status: "not-checked"
+
+  phase_3:
+    required:
+      - "phase 2 breadcrumb exists"
+      - "agentType selected"
+      - "workflowPattern selected"
+      - "ideation confirmed"
+    status: "not-checked"
+
+  phase_4:
+    required:
+      - "phase 3 breadcrumb exists"
+      - "LLM backend selected"
+      - "framework selected"
+      - "tools defined"
+      - "enterprise features configured"
+      - "architecture confirmed"
+    status: "not-checked"
+
+  phase_5:
+    required:
+      - "phase 4 breadcrumb exists"
+      - "agent config finalized"
+      - "system prompt written"
+      - "prompt quality score >= 7.0"
+    status: "not-checked"
+
+  phase_6:
+    required:
+      - "phase 5 breadcrumb exists"
+      - "code files generated in aob-projects/{name}/"
+    status: "not-checked"
+
+  phase_7:
+    required:
+      - "phase 6 breadcrumb exists"
+      - "review findings documented"
+    status: "not-checked"
+
+  phase_8:
+    required:
+      - "phase 7 breadcrumb exists"
+      - "documentation files generated"
+    status: "not-checked"
+
+  phase_9:
+    required:
+      - "phase 8 breadcrumb exists"
+      - "test files generated"
+    status: "not-checked"
+
+  # Diagnose mode (separate flow, not gated by build phases)
+  diagnose:
+    required:
+      - "project path provided by user"
+    status: "not-checked"
+
+# ── Accumulated decisions ───────────────────────────────────
+# Updated by the AI as phases complete. Serves as quick reference
+# so the AI doesn't need to re-read project.yaml for basic facts.
+decisions:
+  agent_type: ""
+  workflow_pattern: ""
+  framework: ""
+  llm_provider: ""
+  llm_model: ""
+  enterprise_features: []
+  compliance_level: ""
+  deployment_target: ""
+  system_type: ""                    # single_agent | multi_agent
+
+# ── Generated file manifest ────────────────────────────────
+# Every file the AI creates on disk gets listed here.
+# The validator checks that these files actually exist.
+generated_files: []
+  # Example:
+  # - path: "aob-projects/my-agent/agents/my_agent/my_agent.py"
+  #   phase: 5
+  #   type: "code"
+  # - path: "aob-projects/my-agent/README.md"
+  #   phase: 7
+  #   type: "documentation"
